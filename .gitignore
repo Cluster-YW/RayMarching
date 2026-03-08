@@ -1,0 +1,79 @@
+# ==========================================
+# 编译输出（不同平台/工具链）
+# ==========================================
+# CMake构建目录（所有生成文件都在这里）
+build/
+cmake-build-*/
+out/
+bin/
+.cache/
+
+
+# MinGW/GCC特定
+*.exe
+*.out
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.stackdump  # MinGW崩溃转储
+
+# Visual Studio（以防有人用VS打开）
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+x64/
+x86/
+Debug/
+Release/
+
+# VS Code（如果你用VS Code编辑）
+.vscode/
+*.code-workspace
+!.vscode/settings.json  # 可选：保留共享配置
+!.vscode/tasks.json
+
+# CLion
+.idea/
+cmake-build-debug/
+cmake-build-release/
+
+# ==========================================
+# CMake生成文件
+# ==========================================
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+_deps/  # FetchContent下载的依赖缓存（很大！）
+
+# ==========================================
+# 依赖缓存（FetchContent会下载到这里）
+# ==========================================
+third_party/*/
+!third_party/.gitkeep  # 如果你想保留空目录
+
+# ==========================================
+# 日志和临时文件
+# ==========================================
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store  # macOS
+Thumbs.db  # Windows
+
+# ==========================================
+# 但保留这些！
+# ==========================================
+!assets/shaders/*.glsl  # 保留着色器源码
+!assets/textures/*.png  # 保留资源
+!.gitignore
+!README.md
