@@ -53,18 +53,12 @@ int main() {
 
   try {
     // --- 3.1 创建Shader ---
-    std::cout << "Loading shaders..." << std::endl;
-
-    // Compute Shader：生成UV渐变
-    Shader computeProgram("assets/shaders/compute_test.glsl");
-    std::cout << "Compute shader loaded, ID: " << computeProgram.ID
-              << std::endl;
+    // Compute Shader：计算距离场
+    Shader computeProgram("assets/shaders/compute_sdf_simple.glsl");
 
     // Graphics Shader：显示纹理
     Shader displayProgram("assets/shaders/fullscreen.vert",
                           "assets/shaders/display.frag");
-    std::cout << "Display shader loaded, ID: " << displayProgram.ID
-              << std::endl;
 
     checkGLError("Shader creation");
 
@@ -111,6 +105,18 @@ int main() {
     std::cout << "VAO/VBO created successfully" << std::endl;
     checkGLError("VAO/VBO setup");
 
+    // ==========================================
+    // 定义圆形数据（像素坐标，基于800x600分辨率）
+    // ==========================================
+    // 格式：vec4(x, y, radius, unused)
+    glm::vec4 circles[4] = {
+        glm::vec4(400.0f, 300.0f, 0.0f, 100.0f), // 中央大圆
+        glm::vec4(200.0f, 200.0f, 0.0f, 50.0f),  // 左上小圆
+        glm::vec4(600.0f, 400.0f, 0.0f, 80.0f),  // 右下中圆
+        glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)        // 占位（未使用）
+    };
+    int circleCount = 3; // 实际使用3个圆
+
     // ===== 渲染循环 =====
     std::cout << "Entering render loop..." << std::endl;
 
@@ -124,6 +130,17 @@ int main() {
       // 计算Dispatch数量：(width + 15) / 16 即向上取整除以16
       GLuint numGroupsX = (texWidth + 15) / 16;
       GLuint numGroupsY = (texHeight + 15) / 16;
+
+      for (int i = 0; i < 4; i++) {
+        std::string name = "circles[" + std::to_string(i) + "]";
+        computeProgram.setVec4(name, circles[i]);
+      }
+      computeProgram.setInt("circleCount", circleCount);
+
+      // 动态移动第一个圆（交互效果）
+      float time = glfwGetTime();
+      circles[0].x = 400.0f + sin(time) * 100.0f; // 左右摆动
+      circles[0].y = 300.0f + cos(time) * 50.0f;  // 上下摆动
 
       glDispatchCompute(numGroupsX, numGroupsY, 1);
 
