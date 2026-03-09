@@ -1,6 +1,8 @@
 #version 430 core
 
+// 定义线程组大小
 layout(local_size_x = 16, local_size_y = 16) in;
+// 定义输出图像
 layout(rgba8, binding = 0) uniform image2D img_output;
 
 // Circle data(for most 4 circles)
@@ -26,13 +28,14 @@ float map(vec2 p) {
 }
 
 void main() {
+  // 获取该线程处理的像素坐标
   ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
   ivec2 img_size = imageSize(img_output);
 
   if (coord.x >= img_size.x || coord.y >= img_size.y)
     return;
 
-  // 使用像素坐标
+  // xy坐标转为uv（修改类型float -> int）
   vec2 uv = vec2(coord);
 
   // 计算有向距离场
@@ -40,6 +43,7 @@ void main() {
 
   vec4 color;
 
+  // 计算输出颜色
   if (dist < 0.0) {
     // 圆内：红色
     color = vec4(0.8, 0.2, 0.2, 1.0);
@@ -49,5 +53,6 @@ void main() {
     color = vec4(intensity, intensity, intensity, 1.0);
   }
 
+  // 写入输出图像
   imageStore(img_output, coord, color);
 }

@@ -23,10 +23,18 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
 // 检查OpenGL错误（调试用）
 void checkGLError(const char *location) {
   GLenum err;
-  while ((err = glGetError()) != GL_NO_ERROR) {
+  if ((err = glGetError()) != GL_NO_ERROR) {
     std::cerr << "OpenGL error at " << location << ": " << err << std::endl;
+    while ((err = glGetError()) != GL_NO_ERROR) {
+    }
   }
 }
+
+enum class ShapeType : int { Circle = 0, Box = 1, Line = 2 };
+struct ShapeData {
+  glm::vec4 data; // x, y, type, radius/roundness
+  glm::vec4 size; // half_w, half_h (for box), or end_x, end_y (for line)
+};
 
 int initGLFW();
 int initGLAD();
@@ -35,6 +43,18 @@ void printInfo();
 void processInput(GLFWwindow *window);
 
 GLFWwindow *window;
+
+std::vector<ShapeData> shapes = {
+    // 中央大圆：data=(400,300,0,80), size=(0,0,0,0)
+    {{400.0f, 300.0f, 0.0f, 80.0f}, {0.0f, 0.0f, 0.0f, 0.0f}},
+
+    // 右侧矩形：data=(600,300,1,0), size=(50,80,0,0)  half_w=50, half_h=80
+    {{600.0f, 300.0f, 1.0f, 0.0f}, {50.0f, 80.0f, 0.0f, 0.0f}},
+
+    // 左上线段：data=(100,100,2,0), size=(200,200,0,0)  从(100,100)到(200,200)
+    {{100.0f, 100.0f, 2.0f, 0.0f}, {200.0f, 200.0f, 0.0f, 0.0f}}};
+int shapeCount = 3;
+int currentOp = 0;
 
 int main() {
   // 初始化GLFW
@@ -54,7 +74,7 @@ int main() {
   try {
     // --- 3.1 创建Shader ---
     // Compute Shader：计算距离场
-    Shader computeProgram("assets/shaders/compute_sdf_simple.glsl");
+    Shader computeProgram("assets/shaders/compute_sdf_primitives.glsl");
 
     // Graphics Shader：显示纹理
     Shader displayProgram("assets/shaders/fullscreen.vert",
@@ -105,18 +125,6 @@ int main() {
     std::cout << "VAO/VBO created successfully" << std::endl;
     checkGLError("VAO/VBO setup");
 
-    // ==========================================
-    // 定义圆形数据（像素坐标，基于800x600分辨率）
-    // ==========================================
-    // 格式：vec4(x, y, radius, unused)
-    glm::vec4 circles[4] = {
-        glm::vec4(400.0f, 300.0f, 0.0f, 100.0f), // 中央大圆
-        glm::vec4(200.0f, 200.0f, 0.0f, 50.0f),  // 左上小圆
-        glm::vec4(600.0f, 400.0f, 0.0f, 80.0f),  // 右下中圆
-        glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)        // 占位（未使用）
-    };
-    int circleCount = 3; // 实际使用3个圆
-
     // ===== 渲染循环 =====
     std::cout << "Entering render loop..." << std::endl;
 
@@ -131,16 +139,13 @@ int main() {
       GLuint numGroupsX = (texWidth + 15) / 16;
       GLuint numGroupsY = (texHeight + 15) / 16;
 
-      for (int i = 0; i < 4; i++) {
-        std::string name = "circles[" + std::to_string(i) + "]";
-        computeProgram.setVec4(name, circles[i]);
+      for (int i = 0; i < shapes.size() && i < 8; i++) {
+        std::string base = "shapes[" + std::to_string(i) + "]";
+        computeProgram.setVec4(base + ".data", shapes[i].data);
+        computeProgram.setVec4(base + ".size", shapes[i].size);
       }
-      computeProgram.setInt("circleCount", circleCount);
-
-      // 动态移动第一个圆（交互效果）
-      float time = glfwGetTime();
-      circles[0].x = 400.0f + sin(time) * 100.0f; // 左右摆动
-      circles[0].y = 300.0f + cos(time) * 50.0f;  // 上下摆动
+      computeProgram.setInt("shapeCount", shapeCount);
+      computeProgram.setInt("opMode", currentOp);
 
       glDispatchCompute(numGroupsX, numGroupsY, 1);
 
@@ -187,6 +192,12 @@ int main() {
 void processInput(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
     glfwSetWindowShouldClose(window, true);
+  if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS)
+    currentOp = 0; // Union
+  if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS)
+    currentOp = 1; // Intersect
+  if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS)
+    currentOp = 2; // Subtract
 }
 
 int initGLFW() {
