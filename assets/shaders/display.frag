@@ -2,10 +2,9 @@
 in vec2 vTexCoord;  // 从Vertex Shader接收
 out vec4 FragColor; // 输出到屏幕
 
-uniform sampler2D
-    screenTexture; // 传统纹理采样器（对应Compute Shader写入的纹理）
+uniform sampler2D screenTexture; // 采样器：对应C++中bind(0)的纹理
 
 void main() {
-  // 从纹理采样（使用Compute Shader生成的数据）
+  // 从纹理采样并输出
   FragColor = texture(screenTexture, vTexCoord);
 }

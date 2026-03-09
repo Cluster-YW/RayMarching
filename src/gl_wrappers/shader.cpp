@@ -82,6 +82,7 @@ GLuint Shader::compileShader(const char *code, GLenum type) {
   glShaderSource(shader, 1, &code, nullptr);
   glCompileShader(shader);
   checkCompileErrors(shader, type);
+  return shader;
 }
 
 // 编译错误检查

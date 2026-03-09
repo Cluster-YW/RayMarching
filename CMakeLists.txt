@@ -48,7 +48,13 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glfw glad glm)
 
 # 主程序
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} 
+    src/main.cpp
+    src/gl_wrappers/shader.cpp
+    src/gl_wrappers/vbo.cpp
+    src/gl_wrappers/vao.cpp
+    src/gl_wrappers/texture.cpp
+)
 
 # 链接
 target_link_libraries(${PROJECT_NAME} PRIVATE 
