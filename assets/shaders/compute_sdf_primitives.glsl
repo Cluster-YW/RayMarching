@@ -39,6 +39,10 @@ float boxSDF(vec2 p, vec2 c, vec2 b) {
 float lineSDF(vec2 p, vec2 a, vec2 b) {
     vec2 pa = p - a;
     vec2 ba = b - a;
+
+    float baDot = dot(ba, ba);
+    if (baDot < 0.0001) return length(pa); // 线段长度为0，退化成点
+
     float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     // 获得投影点
     return length(pa - ba * h); // 到投影点距离
@@ -72,6 +76,11 @@ void main() {
 
     float d = 99999.0;
     
+    if(shapeCount == 0){
+        imageStore(img_output, coord, vec4(0.0));  // 黑色空场景
+        return;
+    }
+
     for (int i = 0; i < shapeCount; i++) {
         float di = mapShape(uv, shapes[i]);
         
