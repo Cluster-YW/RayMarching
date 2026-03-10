@@ -7,6 +7,10 @@ public:
   GLuint ID;
   int width, height;
 
+private:
+  GLenum internalFormat;
+
+public:
   // 创建空纹理（用于Compute Shader写入）
   explicit Texture(int w, int h, GLenum internalFormat = GL_RGBA8);
 

@@ -1,6 +1,7 @@
 #include "application.h"
 #include "GLFW/glfw3.h"
 #include "brute_force_generator.h"
+#include "generators/jfa_generator.h"
 #include <glad/glad.h>
 #include <iostream>
 #include <iterator>
@@ -72,10 +73,6 @@ void Application::render() {
     return;
 
   // === Pass 1: 生成SDF（策略模式：不管内部是暴力还是JFA）===
-  // 如果换了操作模式，同步给生成器
-  if (auto *brute = dynamic_cast<BruteForceGenerator *>(sdfGenerator.get())) {
-    brute->setOperation(currentOpMode);
-  }
 
   sdfGenerator->generate(shapes, *sdfTexture, width, height);
 
@@ -110,8 +107,7 @@ void Application::initResources() {
 
   renderer = std::make_unique<FullscreenRenderer>();
 
-  // 默认使用暴力生成器（后续可切换）
-  setSDFGenerator(std::make_unique<BruteForceGenerator>());
+  setSDFGenerator(std::make_unique<JFAGenerator>(width, height));
 }
 
 bool Application::initGLFW(const char *title) {

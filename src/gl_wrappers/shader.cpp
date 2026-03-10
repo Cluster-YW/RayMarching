@@ -5,6 +5,8 @@
 
 // 读取文件
 std::string Shader::readFile(const char *filePath) {
+  std::cout << "[Shader] Loading: " << filePath << std::endl;
+
   std::ifstream file(filePath);
   std::stringstream buffer;
   if (file) {

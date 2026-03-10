@@ -80,8 +80,8 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/generators/sdf_generator.h              # 接口（头文件也要列，清晰）
     src/generators/brute_force_generator.cpp
     src/generators/brute_force_generator.h
-    # src/generators/jfa_generator.cpp          # 后续取消注释即可
-    # src/generators/jfa_generator.h
+    src/generators/jfa_generator.cpp          
+    src/generators/jfa_generator.h
     
     # OpenGL包装类（RAII封装）
     src/gl_wrappers/shader.cpp
@@ -154,12 +154,24 @@ endif()
 # ==========================================
 # 自定义命令：每次构建后自动复制assets到输出目录
 # POST_BUILD：链接完成后执行
+# 检查源目录是否存在
+if(NOT EXISTS ${CMAKE_SOURCE_DIR}/assets)
+    message(WARNING "Assets directory not found at ${CMAKE_SOURCE_DIR}/assets")
+endif()
+
+# 确保目标目录存在
+get_target_property(TARGET_DIR ${PROJECT_NAME} RUNTIME_OUTPUT_DIRECTORY)
+if(NOT TARGET_DIR)
+    set(TARGET_DIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+endif()
+
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${TARGET_DIR}/assets
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/assets
-        $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets
-    COMMENT "Copying assets to build directory..."
-    VERBATIM  # 字面量处理，避免转义问题
+        ${TARGET_DIR}/assets
+    COMMENT "Copying assets from ${CMAKE_SOURCE_DIR}/assets to ${TARGET_DIR}/assets"
+    VERBATIM
 )
 
 # 另一种方式：使用configure_file复制单个文件（如果需要预处理）

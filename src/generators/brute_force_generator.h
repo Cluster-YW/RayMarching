@@ -1,7 +1,8 @@
 #pragma once
 #include "sdf_generator.h"
-#include <gl_wrappers/shader.h>
 #include <memory>
+#include <shader.h>
+
 
 // 暴力计算实现（当前的方法）
 class BruteForceGenerator : public ISDFGenerator {

@@ -1,15 +1,12 @@
 #version 430 core
-// 生成最终SDF
 
 layout(local_size_x = 16, local_size_y = 16) in;
 
-// 输入：JFA完成的Seed纹理
 layout(rgba32f, binding = 0) uniform readonly image2D seed_input;
-// 输入：原始Mask（用于判断内外符号）
 layout(r8, binding = 1) uniform readonly image2D mask_input;
 
-// 输出：最终SDF，单通道，存储距离
-layout(r16f, binding = 2) uniform writeonly image2D sdf_output;
+// 修改 1：改为 rgba8，与 BruteForce 和 Application 的纹理格式一致
+layout(rgba8, binding = 2) uniform writeonly image2D sdf_output;
 
 void main() {
   ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
@@ -17,19 +14,31 @@ void main() {
   if (coord.x >= size.x || coord.y >= size.y)
     return;
 
-  // 读取Seed
   vec4 seed = imageLoad(seed_input, coord);
+  float dist = (seed.a > 0.5) ? length(vec2(coord) - seed.xy) : 99999.0;
 
-  float dist;
-  if (seed.a < 0.5) { // 无效位置
-    dist = 99999.0;
-  } else { // 计算距离
-    dist = length(vec2(coord) - seed.xy);
-  }
-
-  // 读取Mask，判断符号
   float is_inside = imageLoad(mask_input, coord).r;
   float signed_dist = (is_inside > 0.5) ? -dist : dist;
 
-  imageStore(sdf_output, coord, vec4(signed_dist, 0.0, 0.0, 1.0));
+  // 修改 2：直接输出可视化颜色（与 BruteForce 相同的颜色编码）
+  vec4 color;
+  float normDist = clamp(signed_dist / 100.0, -1.0, 1.0);
+
+  if (is_inside > 0.5) {
+    // 内部：红色
+    color = vec4(0.0, 0.7, 0.2, 1.0);
+  } else if (abs(signed_dist) < 2.0) {
+    // 边界白线
+    color = vec4(1.0, 1.0, 1.0, 1.0);
+  } else {
+    // 外部：灰度+等高线
+    float band = fract(signed_dist / 20.0);
+    if (band < 0.1) {
+      color = vec4(0.3, 0.3, 0.3, 1.0); // 等高线
+    } else {
+      color = vec4(vec3(0.5 + 0.5 * normDist), 1.0);
+    }
+  }
+
+  imageStore(sdf_output, coord, color);
 }

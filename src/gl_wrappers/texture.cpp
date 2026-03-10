@@ -1,15 +1,34 @@
 #include "texture.h"
 
 Texture::Texture(int w, int h, GLenum internalFormat)
-    : ID(0), width(w), height(h) {
+    : ID(0), width(w), height(h), internalFormat(internalFormat) {
   // 生成并获取ID
   glGenTextures(1, &ID);
   bind();
 
+  GLenum format, type;
+  switch (internalFormat) {
+  case GL_R8:
+    format = GL_RED;
+    type = GL_UNSIGNED_BYTE;
+    break;
+  case GL_RGBA8:
+    format = GL_RGBA;
+    type = GL_UNSIGNED_BYTE;
+    break;
+  case GL_RGBA32F:
+    format = GL_RGBA;
+    type = GL_FLOAT;
+    break;
+  default:
+    format = GL_RGBA;
+    type = GL_UNSIGNED_BYTE;
+  }
+
   // 分配GPU存储空间并设置格式
   glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, //
                w, h, 0,                          //
-               GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+               format, type, nullptr);
   setParameters();
 
   unbind();
@@ -65,7 +84,7 @@ void Texture::bindImage(GLuint unit, GLenum access, GLenum format) const {
 
 void Texture::uploadData(const void *data, GLenum format, GLenum type) {
   bind();
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, format, type,
+  glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, type,
                data);
   unbind();
 }

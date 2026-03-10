@@ -16,7 +16,7 @@ void main() {
     return;
 
   vec4 best_seed = imageLoad(input_seed, coord);
-  float best_dist = best_dist.z;
+  float best_dist = best_seed.z;
 
   // 每个像素遍历周围8个点 + 1个自身
   for (int y = -1; y <= 1; y++)
