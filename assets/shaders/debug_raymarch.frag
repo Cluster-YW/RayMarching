@@ -31,13 +31,15 @@ void main() {
   // 可视化SDF：将距离映射到灰度
   // 内部（负值）显示为红色调，外部（正值）显示为灰度
   vec3 bgColor;
-  if (sdfValue < 0.0) {
+  if (abs(sdfValue) < 1.0) {
+    bgColor = vec3(1.0, 1.0, 1.0);
+  } else if (sdfValue < 0.0) {
     // 内部：红色，越深表示越深
     bgColor =
         vec3(0.5, 0.0, 0.0) + vec3(0.5) * smoothstep(-100.0, 0.0, sdfValue);
   } else {
     // 外部：灰度，越远越亮
-    bgColor = vec3(0.1) + vec3(0.9) * (1.0 - exp(-sdfValue / 100.0));
+    bgColor = vec3(0.5) - vec3(0.5) * (1.0 - exp(-sdfValue / 100.0));
   }
 
   // ==========================================
@@ -55,8 +57,13 @@ void main() {
   int stepCount = 0;
   bool hit = false;
 
+  const int MAX_STEPS = 64;
+  const float MAX_DIST = 1000.0;
+  const float HIT_THRESHOLD = 0.5; // 精确命中阈值（保持0.5）
+  const float UNDERSTEP = 0.95;    // 保守步进系数（关键！）
+
   // 安全限制：最大步数和最大距离
-  for (int i = 0; i < 64; i++) {
+  for (int i = 0; i < MAX_STEPS; i++) {
     p = ro + rd * t;
 
     // 边界检查：超出屏幕停止
@@ -75,7 +82,7 @@ void main() {
     }
 
     // 命中检测：距离小于0.5像素（根据需求调整阈值）
-    if (abs(d) < 0.5) {
+    if (abs(d) < HIT_THRESHOLD) {
       hit = true;
       break;
     }
@@ -88,7 +95,7 @@ void main() {
       break;
     }
 
-    t += d;
+    t += clamp(d * UNDERSTEP, 0.05, 150.0);
 
     // 防止步进过小导致无限循环（当d接近0时）
     if (d < 0.001)
@@ -99,11 +106,16 @@ void main() {
   // 3. 可视化叠加
   // ==========================================
   vec3 color = bgColor;
+  vec3 rayColor = vec3(1.0, 0.2, 0.2); // 红色
+
+  if (!hit) {
+    rayColor = vec3(0.2, 0.2, 1.0); // 蓝色
+  }
 
   // 绘制射线轨迹（红色线段）
   float rayLine = lineDist(uv, ro, ro + rd * 1000.0);
   if (rayLine < 1.0) {
-    color = mix(color, vec3(1.0, 0.2, 0.2), 0.8);
+    color = rayColor;
   }
 
   // 绘制步进点（绿色圆点，大小与步长成正比）

@@ -145,6 +145,21 @@ void JFAGenerator::generateMask(const std::vector<ShapeData> &shapes) {
         }
       }
     } else if (type == static_cast<int>(ShapeType::Line)) {
+      auto setPixel = [&](int x, int y) {
+        if (x >= 0 && x < texWidth && y >= 0 && y < texHeight) {
+          maskData[y * texWidth + x] = 255;
+          // 增加容差，周围四个像素也认为在线段内
+          if (x > 0 && maskData[(y - 1) * texWidth + x - 1] == 0)
+            maskData[(y - 1) * texWidth + x - 1] = 255;
+          if (y > 0 && maskData[(y - 1) * texWidth + x] == 0)
+            maskData[(y - 1) * texWidth + x] = 255;
+          if (x < texWidth - 1 && maskData[(y - 1) * texWidth + x + 1] == 0)
+            maskData[(y - 1) * texWidth + x + 1] = 255;
+          if (y < texHeight - 1 && maskData[(y + 1) * texWidth + x] == 0)
+            maskData[(y + 1) * texWidth + x] = 255;
+        }
+      };
+
       // Bresenham画线算法
       // 获取起点和终点
       int x0 = (int)shape.data.x;
@@ -173,9 +188,9 @@ void JFAGenerator::generateMask(const std::vector<ShapeData> &shapes) {
       int y = y0;
       for (int x = x0; x <= x1; x++) {
         if (steep) { // 记得换回来
-          maskData[y * texWidth + x] = 255;
+          setPixel(y, x);
         } else {
-          maskData[y * texWidth + x] = 255;
+          setPixel(x, y);
         }
         err -= dy; // 这里采用了减法形式，和加法是等效的
         if (err < 0) {
