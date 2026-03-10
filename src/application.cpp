@@ -2,6 +2,7 @@
 #include "GLFW/glfw3.h"
 #include "brute_force_generator.h"
 #include "generators/jfa_generator.h"
+#include "renderers/texture_renderer.h"
 #include <glad/glad.h>
 #include <iostream>
 #include <iterator>
@@ -77,7 +78,7 @@ void Application::render() {
   sdfGenerator->generate(shapes, *sdfTexture, width, height);
 
   // === Pass 2: 显示结果 ===
-  renderer->render(*sdfTexture, 0);
+  renderer->render(*sdfTexture, width, height, glfwGetTime());
 }
 
 // ===== 初始化 =====
@@ -105,7 +106,7 @@ void Application::initResources() {
   // 创建SDF输出纹理
   sdfTexture = std::make_unique<Texture>(texW, texH, GL_RGBA8);
 
-  renderer = std::make_unique<FullscreenRenderer>();
+  renderer = std::make_unique<TextureRenderer>();
 
   setSDFGenerator(std::make_unique<JFAGenerator>(width, height));
 }

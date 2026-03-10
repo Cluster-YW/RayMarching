@@ -72,16 +72,17 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/application.cpp
     src/application.h
     
-    # 渲染子系统
-    src/renderer.cpp
-    src/renderer.h
-    
     # SDF生成器（策略模式实现）
     src/generators/sdf_generator.h              # 接口（头文件也要列，清晰）
     src/generators/brute_force_generator.cpp
     src/generators/brute_force_generator.h
     src/generators/jfa_generator.cpp          
     src/generators/jfa_generator.h
+
+    # 渲染器（策略模式实现）
+    src/renderers/renderer.h                   # 接口
+    src/renderers/texture_renderer.cpp
+    src/renderers/texture_renderer.h
     
     # OpenGL包装类（RAII封装）
     src/gl_wrappers/shader.cpp

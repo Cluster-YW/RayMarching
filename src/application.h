@@ -1,6 +1,6 @@
 #pragma once
 
-#include "renderer.h"
+#include "renderers/renderer.h"
 #include "sdf_generator.h"
 #include <GLFW/glfw3.h>
 #include <memory>
@@ -32,8 +32,8 @@ private:
   int width, height;
 
   // 子系统（组合）
-  std::unique_ptr<ISDFGenerator> sdfGenerator;  // 可替换的算法
-  std::unique_ptr<FullscreenRenderer> renderer; // 固定的渲染器
+  std::unique_ptr<ISDFGenerator> sdfGenerator; // 可替换的算法
+  std::unique_ptr<IRenderer> renderer;         // 固定的渲染器
 
   // 场景数据
   std::vector<ShapeData> shapes;
