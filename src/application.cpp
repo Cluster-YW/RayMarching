@@ -2,6 +2,7 @@
 #include "GLFW/glfw3.h"
 #include "brute_force_generator.h"
 #include "generators/jfa_generator.h"
+#include "renderers/debug_raymarch_renderer.h"
 #include "renderers/texture_renderer.h"
 #include <glad/glad.h>
 #include <iostream>
@@ -61,6 +62,9 @@ void Application::update(float deltaTime) {
   if (sdfGenerator) {
     sdfGenerator->update(deltaTime);
   }
+  if (renderer) {
+    renderer->update(deltaTime);
+  }
 }
 
 // ===== 渲染 =====
@@ -104,9 +108,13 @@ void Application::initResources() {
   int texH = ((height + 15) / 16) * 16;
 
   // 创建SDF输出纹理
-  sdfTexture = std::make_unique<Texture>(texW, texH, GL_RGBA8);
+  // 采用32位float纹理，存储SDF值
+  sdfTexture = std::make_unique<Texture>(texW, texH, GL_R32F);
+  // 启用线性过滤
+  sdfTexture->setParameters(GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE,
+                            GL_CLAMP_TO_EDGE);
 
-  renderer = std::make_unique<TextureRenderer>();
+  renderer = std::make_unique<DebugRaymarchRenderer>();
 
   setSDFGenerator(std::make_unique<JFAGenerator>(width, height));
 }

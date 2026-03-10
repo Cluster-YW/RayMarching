@@ -83,6 +83,8 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/renderers/renderer.h                   # 接口
     src/renderers/texture_renderer.cpp
     src/renderers/texture_renderer.h
+    src/renderers/debug_raymarch_renderer.cpp 
+    src/renderers/debug_raymarch_renderer.h
     
     # OpenGL包装类（RAII封装）
     src/gl_wrappers/shader.cpp

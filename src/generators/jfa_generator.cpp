@@ -83,7 +83,7 @@ void JFAGenerator::generate(const std::vector<ShapeData> &shapes,
   }
   distShader.use(); // 激活着色器
   maskTex->bindImage(1, GL_READ_ONLY, GL_R8);
-  outputTex.bindImage(2, GL_WRITE_ONLY, GL_RGBA8);
+  outputTex.bindImage(2, GL_WRITE_ONLY, GL_R32F);
   glDispatchCompute(numGroupsX, numGroupsY, 1);        // 启动计算着色器
   glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT); // 等待计算完成
 }
