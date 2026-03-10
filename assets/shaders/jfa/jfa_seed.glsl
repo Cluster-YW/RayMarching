@@ -19,10 +19,24 @@ void main() {
   if (coord.x >= size.x || coord.y >= size.y)
     return;
 
-  float is_obstacle = imageLoad(mask_input, coord).r;
+  float center = imageLoad(mask_input, coord).r;
+  float left =
+      (coord.x > 0) ? imageLoad(mask_input, coord + ivec2(-1, 0)).r : 0.0;
+  float right = (coord.x < size.x - 1)
+                    ? imageLoad(mask_input, coord + ivec2(1, 0)).r
+                    : 0.0;
+  float down =
+      (coord.y > 0) ? imageLoad(mask_input, coord + ivec2(0, -1)).r : 0.0;
+  float up = (coord.y < size.y - 1)
+                 ? imageLoad(mask_input, coord + ivec2(0, 1)).r
+                 : 0.0;
+
+  // 边界判断
+  bool is_boundary =
+      (center > 0.5) && (left < 0.5 || right < 0.5 || down < 0.5 || up < 0.5);
 
   vec4 seed;
-  if (is_obstacle > 0.5) {
+  if (is_boundary) {
     seed = vec4(vec2(coord), 0.0, 1.0);
   } else {
     seed = vec4(vec2(99999.0), 99999.0, 0.0);

@@ -154,28 +154,38 @@ endif()
 # ==========================================
 # 自定义命令：每次构建后自动复制assets到输出目录
 # POST_BUILD：链接完成后执行
-# 检查源目录是否存在
-if(NOT EXISTS ${CMAKE_SOURCE_DIR}/assets)
-    message(WARNING "Assets directory not found at ${CMAKE_SOURCE_DIR}/assets")
-endif()
 
-# 确保目标目录存在
-get_target_property(TARGET_DIR ${PROJECT_NAME} RUNTIME_OUTPUT_DIRECTORY)
-if(NOT TARGET_DIR)
-    set(TARGET_DIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-endif()
-
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${TARGET_DIR}/assets
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/assets
-        ${TARGET_DIR}/assets
-    COMMENT "Copying assets from ${CMAKE_SOURCE_DIR}/assets to ${TARGET_DIR}/assets"
-    VERBATIM
+# 获取所有资源文件（排除版本控制文件）
+file(GLOB_RECURSE ASSET_FILES 
+    LIST_DIRECTORIES false
+    CONFIGURE_DEPENDS  # CMake 3.12+：自动检测新文件
+    "${CMAKE_SOURCE_DIR}/assets/*"
 )
 
-# 另一种方式：使用configure_file复制单个文件（如果需要预处理）
-# configure_file(src/config.h.in src/config.h)  # 后续扩展用
+# 方案2：独立复制目标（解决POST_BUILD不触发问题）
+add_custom_target(sync_assets ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+        ${CMAKE_SOURCE_DIR}/assets
+        ${TARGET_DIR}/assets
+    DEPENDS ${ASSET_FILES}
+    COMMENT "Synchronizing assets..."
+)
+
+add_dependencies(${PROJECT_NAME} sync_assets)
+
+# 保留POST_BUILD作为备份（首次构建确保存在）
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+        ${CMAKE_SOURCE_DIR}/assets
+        ${TARGET_DIR}/assets
+    COMMENT "Backup asset sync..."
+)
+
+# 创建清理目标（make clean-assets）
+add_custom_target(clean-assets
+    COMMAND ${CMAKE_COMMAND} -E remove_directory ${TARGET_DIR}/assets
+    COMMENT "Cleaning copied assets..."
+)
 
 # ==========================================
 # 6. 安装与打包（可选，为后续发布准备）

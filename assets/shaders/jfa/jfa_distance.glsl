@@ -26,7 +26,8 @@ void main() {
 
   if (is_inside > 0.5) {
     // 内部：红色
-    color = vec4(0.0, 0.7, 0.2, 1.0);
+    float intensity = clamp(-normDist, 0.0, 1.0);
+    color = vec4(0.5 + 0.5 * intensity, 0.0, 0.0, 1.0);
   } else if (abs(signed_dist) < 2.0) {
     // 边界白线
     color = vec4(1.0, 1.0, 1.0, 1.0);
